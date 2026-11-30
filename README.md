@@ -77,3 +77,8 @@ Documentation, ecosystem research, format proposals, interoperability test vecto
 ## License
 
 No license has been selected yet. Until a license is added, reuse and redistribution permissions are not granted.
+
+## 🌈 A personal note
+
+> Yes, this is overkill. This doesn't mean it shouldn't exist **AND** it won't be needed someday. Let things just exist, just be available!
+
