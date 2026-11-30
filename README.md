@@ -1,0 +1,2 @@
+# pequalnpSign
+Inspired by pequalnpHash
