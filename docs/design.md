@@ -2,6 +2,12 @@
 
 Early design proposal only; this is not an implemented format or specification.
 
+## Shared philosophy: backup-embedded cryptography
+
+pequalnpSign is the authenticity/signature component of **backup-embedded cryptography**, a family philosophy shared with pequalnpHash. The idea is to embed multiple independent cryptographic representations of the same artifact or statement so long-lived verification does not depend on a single algorithm. pequalnpHash applies this to integrity/content identity with multiple hashes; pequalnpSign applies it to authenticity with multiple native signatures.
+
+The motivation includes uncertain future cryptanalytic capabilities: AI-assisted attack development, cryptographically relevant quantum computers, and the hypothetical possibility of P = NP. P = NP alone does not automatically imply that every deployed cryptographic primitive is practically broken. The severe scenario requires practical efficient algorithms for the concrete hard problems on which those constructions rely. The shared rationale and limitations are documented in [Backup-embedded cryptography](BACKUP_EMBEDDED_CRYPTOGRAPHY.md).
+
 ## Scope and vision
 
 pequalnpSign focuses on **composing multiple independent digital signatures into one composite signature representation**, following the multi-checksum philosophy of pequalnpHash. The goal is resilience and crypto-agility if one signature algorithm becomes compromised or unsuitable, assuming other independent components remain secure and policy is enforced.
