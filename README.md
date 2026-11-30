@@ -1,70 +1,68 @@
 # pequalnpSign
 
-**A multi-format digital-signature project inspired by pequalnpHash.**
+**A multi-signature digital-signature project inspired by pequalnpHash.**
 
-pequalnpSign aims to bring together digital signatures from different cryptographic ecosystems into a versioned, inspectable, interoperable signing workflow, with a focus on post-quantum (PQ) readiness.
+pequalnpSign aims to combine multiple independent digital signatures into one composite signature representation, analogous to pequalnpHash combining multiple checksums. Its purpose is crypto-agility and resilience: if one signature scheme becomes compromised or unsafe, another independent signature can still provide protection—provided the verifier requires and validates the surviving signature(s) according to policy.
 
-The vision includes multiple variants (three editions are envisioned, details TBD) and signature bundles combining distinct ecosystems or formats, such as PQ-PGP-style signatures, post-quantum Ethereum signatures, and other signing mechanisms as they mature.
+The project envisions three variants (details TBD) and combining signature ecosystems such as PQ-PGP-style signatures, Ethereum-PQ approaches, and other formats as they mature.
 
-> **Status: early design / repository bootstrap.** No signing implementation, PQ-PGP integration, Ethereum-PQ integration, or signature-bundle format exists yet. Do not use this repository to protect real artifacts.
+> **Status: early design / repository bootstrap.** No signing implementation, composite signature format, PQ-PGP integration, or Ethereum-PQ integration exists yet. Do not use this repository to protect real artifacts.
 
 ## Vision
 
-- Focus on digital signatures, not a general cryptography suite.
-- Develop three project variants/editions, with names and boundaries to be defined.
-- Combine signatures from different ecosystems and implementations into a unified bundle/container.
-- Explore PQ-oriented PGP-compatible workflows and post-quantum Ethereum signing research/integration.
-- Preserve algorithm and format identifiers, signer/key identifiers, signature bytes, and verification outcomes.
-- Make verification policies explicit and fail closed when a policy requires multiple signatures.
-- Build Rust-first tooling and consider CLI, WASM, and SDK interfaces.
-- Integrate with pequalnpHash digests and signed artifact/release manifests.
+- Digital signatures only, with a focused project scope.
+- Concatenate/compose multiple signature records into one composite representation, with unambiguous framing and identifiers.
+- Require multiple independent signatures by default for a security claim of composition; no silent fallback.
+- Explore three variants/editions, with names and boundaries TBD.
+- Support different signature ecosystems and preserve their native signature semantics.
+- Research PQ-oriented PGP-compatible workflows and post-quantum Ethereum signing.
+- Build Rust-first tooling, with CLI and possible WASM/SDK interfaces.
+- Integrate with pequalnpHash and signed artifact/release manifests.
 
-## Signature ecosystem targets (research / planned)
+## Signature sources (research / planned)
 
-| Ecosystem or signature type | Purpose | Status |
+| Signature source | Intended role | Status |
 |---|---|---|
-| PGP-compatible signing, including PQ-oriented variants | File/message signatures and familiar key/signature workflows | Research |
-| Ethereum signatures, including post-quantum proposals or integrations | Blockchain transaction / message / ecosystem signing | Research |
-| Standardized PQ signatures (e.g. ML-DSA, SLH-DSA) | Native PQ signing and verification options | Research |
-| Classical signatures (e.g. Ed25519) | Compatibility and transition use cases | Research |
-| Signature bundles / multi-signature policy | Package signatures from multiple ecosystems in one verifiable container | Design |
+| PGP-compatible signatures, including PQ-oriented research | PGP ecosystem signatures | Research |
+| Ethereum signatures, including PQ approaches | Ethereum ecosystem / transaction / message signatures | Research |
+| Standardized PQ signatures (e.g. ML-DSA, SLH-DSA) | Independent post-quantum signing schemes | Research |
+| Classical signatures (e.g. Ed25519) | Compatibility or transition use cases | Research |
 
-Names such as “PQ-PGP” and “Ethereum-PQ” here describe research directions and desired integration categories, not claims that a specific standardized or interoperable implementation currently exists.
+“PQ-PGP” and “Ethereum-PQ” are research labels for desired integration areas, not claims of existing standard implementations.
 
-## Signature bundle concept
+## Composite-signature concept
 
-A bundle may carry multiple independent signature records, each with its own ecosystem, algorithm, format version, public-key material or reference, signature payload, and verification metadata. The bundle should preserve native signature objects where feasible rather than flattening them into an invented common signature primitive.
+A composite signature is a single pequalnpSign representation containing multiple independently generated signature records. It is not a new cryptographic primitive: each component is created and verified using its original scheme and implementation.
 
-Verification policy could specify:
-- **All required:** every designated signature must verify.
-- **Threshold:** a defined number of signatures from distinct keys or ecosystems must verify.
-- **Any accepted:** at least one allowed signature verifies (explicitly weaker; never silently substitute for stricter policy).
+The format must include enough framing to parse safely (version, component identifiers, lengths, key references, and policy) rather than ambiguous raw byte concatenation.
 
-The container must bind signatures to the same exact artifact/message and prevent ambiguous or downgradeable policy interpretation.
+**Proposed default policy: all-required.** All designated component signatures must verify. A verifier must not silently accept a subset. Optional future policies such as threshold or any-accepted must be explicitly requested and clearly labeled.
+
+This provides resilience against an algorithm-level break only if the other required signature scheme remains secure, keys are independent, the signatures bind the same exact artifact/context, and verification policy is enforced. It does not protect against compromise of all signing keys, shared implementation flaws, or a malicious signer.
 
 ## Planned components
 
-- **Rust core:** typed abstractions and provider adapters for signature formats.
-- **CLI:** inspect, bundle, verify, and eventually sign/key-management commands.
-- **Bundle format:** versioned, deterministic metadata and explicit policy.
-- **Adapters:** ecosystem-specific signature encoding/verification, retaining native format semantics.
-- **Integrations:** pequalnpHash digests, software release manifests, and future ZirohNeth workflows.
+- **Rust core:** composition format, strict parser, verifier, and signer/provider adapters.
+- **CLI:** inspect, compose/bundle, verify, and eventually sign/key-management commands.
+- **Composite format:** versioned, unambiguous framing, component identifiers, and policy.
+- **Adapters:** ecosystem-specific encoding and verification while preserving native semantics.
+- **Integrations:** pequalnpHash digest/manifests, software releases, and future ZirohNeth workflows.
 
 ## Security principles
 
-- Reuse established algorithms and maintained cryptographic implementations.
-- Never invent cryptographic primitives or misrepresent experimental PQ integrations as standardized.
-- Bind every signature to the precise artifact and bundle context defined by its format.
-- Avoid silent downgrade or policy changes; verification must be fail-closed.
-- Keep secret material out of logs and error messages.
-- Test malformed input, tampering, wrong keys, policy violations, and cross-format interoperability.
-- Document trust, key lifecycle, revocation, and limitations; a valid signature alone does not prove identity or benign content.
+- Use established schemes and maintained cryptographic implementations; no custom primitives.
+- Bind every component signature to the same artifact and defined context.
+- Require every component designated by the security policy to verify; fail closed.
+- Avoid ambiguous parsing, downgrade, or policy weakening.
+- Keep secret material out of logs.
+- Test malformed inputs, tampering, wrong keys, policy violations, and cross-format interoperability.
+- Document trust and key lifecycle limits. A valid signature alone does not prove identity or benign content.
 
 See [docs/design.md](docs/design.md), [docs/roadmap.md](docs/roadmap.md), [SECURITY.md](SECURITY.md), and [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Roadmap
 
-This repository is design-first. The roadmap tracks research, bundle specification, ecosystem adapters, implementation, interoperability, and security review. Items remain planned until implemented and verified.
+Design-first: research signature sources, define composite representation and policy, then implement and test interoperability. Items are planned until implemented and verified.
 
 ## Contributing
 
