@@ -1,84 +1,72 @@
 # Design notes
 
-This document describes a proposed architecture. It is not a specification and should not be treated as implemented behavior.
+This document records an early proposal, not an implemented specification.
 
-## Scope
+## Scope and vision
 
-pequalnpSign is a signing and verification project, not a general encryption toolkit. It aims to authenticate data and signer-controlled key material. Encryption, key exchange, certificates, and identity registries are out of scope unless a future proposal explicitly adds them.
+pequalnpSign focuses on digital signatures and aims to combine signature records from multiple ecosystems, including PGP-compatible workflows (with PQ-oriented research), Ethereum signing (including PQ research/integration), standardized PQ signature schemes, and classical signatures where useful.
 
-## Architecture
+Three variants/editions are envisioned; their names and boundaries are not yet defined. This is intentionally left open rather than guessed.
+
+## Multi-ecosystem signature bundle
+
+Conceptual model:
 
 ```
-Input bytes / defined canonical document
+Artifact / message (exact bytes or defined canonical representation)
+        |
+        +--> native signature from ecosystem A
+        +--> native signature from ecosystem B
+        +--> native signature from ecosystem C
         |
         v
-Signing API (sign / verify)
-        |
-        +--> vetted algorithm provider(s)
-        |
-        v
-Versioned signature envelope
-        |
-        +--> format version
-        +--> signature policy
-        +--> algorithm identifier(s)
-        +--> public key or key reference
-        +--> signature bytes
-        +--> optional payload digest / metadata
+Versioned pequalnpSign bundle
+  - artifact binding (digest and/or exact payload, defined by spec)
+  - signature records preserving native formats
+  - ecosystem and algorithm identifiers
+  - key identifiers / public-key references
+  - verification policy
+  - metadata and format version
 ```
 
-Keep the format layer independent of cryptographic providers. Provider APIs should be isolated behind typed interfaces, making dependency changes and algorithm migrations testable.
+The bundle should preserve native signature objects and semantics wherever possible. It should not pretend that signatures from different systems are interchangeable or convert them into one custom cryptographic primitive.
 
-## Message handling
+## Policy model (proposal)
 
-- Default operation signs the exact input byte sequence.
-- Structured formats may be supported only with a separately documented canonicalization rule.
-- Pre-hash signing, if supported, must use an explicitly identified mode and must not be presented as equivalent to ordinary signing.
-- Envelope metadata should not ambiguously alter what was signed. The format must define which fields are authenticated and how.
+- **All-required:** all selected signature records must verify.
+- **Threshold:** a defined number of distinct keys and/or ecosystems must verify.
+- **Any-accepted:** at least one allowed signature validates. This is a weaker policy and must be explicitly requested.
 
-## Hybrid policy
+Policy metadata must be authenticated or otherwise bound to the bundle/artifact to prevent an attacker from weakening requirements. Verifiers must fail closed for unsupported critical policies, malformed records, or ambiguous inputs.
 
-Hybrid signatures are intended to provide defense in depth across distinct algorithm families. The verifier must receive an explicit policy, for example:
+## Ecosystem research targets
 
-- `all-required`: every listed signature must validate.
-- `one-of`: at least one listed signature validates; this is weaker and must be clearly labeled.
-- `named-policy`: a versioned policy identifier with defined semantics.
+### PGP and PQ-PGP
+Investigate native PGP-compatible signing, format compatibility, key/signature encoding, and post-quantum variants or extensions. Do not claim interoperability before tests against real implementations.
 
-The default for a hybrid security claim should be `all-required`. Do not permit silent downgrade from all-required to one-of.
+### Ethereum and Ethereum-PQ
+Research existing proposals and practical paths for post-quantum signatures in Ethereum-related ecosystems, including wallet/account implications, transaction and message formats, and compatibility limitations. Treat this as exploratory until specific mechanisms and standards are identified.
 
-## Envelope format requirements
+### Standardized PQ signatures
+Evaluate standardized schemes (e.g., ML-DSA and SLH-DSA) and maintained Rust libraries. Select providers only after reviewing maturity, licensing, platform support, and security evidence.
 
-Before implementation, select and specify serialization. Requirements:
+## Three variants
 
-- Versioned schema and explicit algorithm identifiers.
-- Canonical or deterministic serialization for signed envelope fields.
-- Length limits and rejection of unknown critical fields.
-- Explicit signature policy and key identifiers.
-- Defined treatment of duplicate fields, malformed encodings, and unknown versions.
-- Interoperability test vectors.
-
-A JSON representation may be useful for inspection, but a future binary representation could be considered for compactness. Avoid relying on incidental serializer ordering.
-
-## Key handling
-
-Key generation, import/export, and storage are separate interfaces. Private-key export should be opt-in and clearly documented. Future support for hardware-backed or external signers should not require the core API to expose private key bytes.
-
-Key IDs may be derived from a documented hash of a canonical public-key encoding. They are identifiers, not proof of identity or trust.
+Three editions/variants are part of the project's direction. Names, feature boundaries, distribution, and relationship to each other remain TODOs and must be decided collaboratively. Do not assume they map to algorithm families or ecosystems.
 
 ## pequalnpHash integration
 
-The signing API may offer a digest-based workflow for large artifacts, but only through provider-supported, formally defined pre-hash modes or a separate manifest-signing design. Do not substitute a custom digest into a standardized algorithm's internal construction.
+A signed artifact manifest could list artifact names/paths, sizes, and digest identifiers produced by pequalnpHash. pequalnpSign would sign the manifest and/or bind native signatures to it. Digest selection and serialization must be unambiguous; standardized signing schemes' internal constructions must not be modified by inserting custom hashes.
 
-For distribution manifests, one possible approach is to sign a canonical manifest that records artifact paths, sizes, and independently computed digest identifiers. Verification checks both the manifest signature and the content digests.
+## Threat model and limits
 
-## Threat model (initial)
-
-The project intends to help detect unauthorized modification and establish possession of a signing key. It does not automatically establish who owns a key, protect a compromised device, guarantee software is benign, prevent replay, or provide revocation. Those require separate trust, lifecycle, and policy mechanisms.
+Signatures can provide integrity and evidence of key possession, but they do not automatically prove real-world identity, software safety, device integrity, freshness, or revocation. Trust and key lifecycle are separate mechanisms. Define replay/freshness needs for use cases such as transactions or release signing.
 
 ## Implementation gates
 
-1. Publish a threat model and envelope specification.
-2. Choose maintained cryptographic providers and inspect platform support.
-3. Build test vectors and fail-closed verification policy.
-4. Implement with strict parsing and comprehensive negative tests.
-5. Review security-sensitive code and dependency updates before release.
+1. Research actual PQ-PGP and Ethereum-PQ mechanisms; document evidence and caveats.
+2. Define bundle format, signature binding, and policy.
+3. Select maintained cryptographic providers and adapters.
+4. Implement strict parsing, fail-closed verification, and test vectors.
+5. Test interoperability against external implementations.
+6. Obtain security review before production claims.
