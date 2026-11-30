@@ -1,68 +1,75 @@
 # pequalnpSign
 
-**A Rust-first digital-signature toolkit focused on interoperable, modern, and post-quantum-ready signing.**
+**A multi-format digital-signature project inspired by pequalnpHash.**
 
-Inspired by [pequalnpHash](https://github.com/danimesq/pequalnpHash), pequalnpSign is a project to make signing and verifying files, messages, releases, and artifacts straightforward, reproducible, and algorithm-agile.
+pequalnpSign aims to bring together digital signatures from different cryptographic ecosystems into a versioned, inspectable, interoperable signing workflow, with a focus on post-quantum (PQ) readiness.
 
-> **Status: early design / repository bootstrap.** No cryptographic implementation is available yet. Do not use it to protect real data or authenticate production artifacts.
+The vision includes multiple variants (three editions are envisioned, details TBD) and signature bundles combining distinct ecosystems or formats, such as PQ-PGP-style signatures, post-quantum Ethereum signatures, and other signing mechanisms as they mature.
 
-## Project goals
+> **Status: early design / repository bootstrap.** No signing implementation, PQ-PGP integration, Ethereum-PQ integration, or signature-bundle format exists yet. Do not use this repository to protect real artifacts.
 
-- Sign and verify files, messages, and canonicalized manifests.
-- Support standardized signature algorithms through vetted implementations.
-- Prioritize post-quantum signatures, with optional classical interoperability.
-- Make hybrid signatures explicit: policies can require all configured signatures to verify.
-- Provide a stable, versioned signature-envelope format that records algorithms and key identifiers.
-- Build a Rust library and CLI, with future WASM and language bindings.
-- Support reproducible verification and clear, machine-readable output.
-- Avoid custom cryptographic primitives and unsafe algorithm substitutions.
+## Vision
 
-## Planned algorithm support
+- Focus on digital signatures, not a general cryptography suite.
+- Develop three project variants/editions, with names and boundaries to be defined.
+- Combine signatures from different ecosystems and implementations into a unified bundle/container.
+- Explore PQ-oriented PGP-compatible workflows and post-quantum Ethereum signing research/integration.
+- Preserve algorithm and format identifiers, signer/key identifiers, signature bytes, and verification outcomes.
+- Make verification policies explicit and fail closed when a policy requires multiple signatures.
+- Build Rust-first tooling and consider CLI, WASM, and SDK interfaces.
+- Integrate with pequalnpHash digests and signed artifact/release manifests.
 
-| Algorithm | Role | Status |
+## Signature ecosystem targets (research / planned)
+
+| Ecosystem or signature type | Purpose | Status |
 |---|---|---|
-| ML-DSA (FIPS 204) | Primary post-quantum signature family | Planned |
-| SLH-DSA (FIPS 205) | Hash-based post-quantum alternative | Planned |
-| Ed25519 | Classical interoperability | Planned |
-| Hybrid signatures | Require multiple independent signatures according to policy | Design stage |
+| PGP-compatible signing, including PQ-oriented variants | File/message signatures and familiar key/signature workflows | Research |
+| Ethereum signatures, including post-quantum proposals or integrations | Blockchain transaction / message / ecosystem signing | Research |
+| Standardized PQ signatures (e.g. ML-DSA, SLH-DSA) | Native PQ signing and verification options | Research |
+| Classical signatures (e.g. Ed25519) | Compatibility and transition use cases | Research |
+| Signature bundles / multi-signature policy | Package signatures from multiple ecosystems in one verifiable container | Design |
 
-Algorithm availability will depend on audited, maintained dependencies and their platform support. No algorithm is enabled by this README alone.
+Names such as “PQ-PGP” and “Ethereum-PQ” here describe research directions and desired integration categories, not claims that a specific standardized or interoperable implementation currently exists.
 
-## Intended workflow
+## Signature bundle concept
 
-1. Generate or import a key pair.
-2. Sign a file or message, optionally using a defined pre-hash mode.
-3. Export a versioned signature envelope with algorithm identifiers and public-key information or references.
-4. Verify the signature and report the exact policy and algorithms used.
+A bundle may carry multiple independent signature records, each with its own ecosystem, algorithm, format version, public-key material or reference, signature payload, and verification metadata. The bundle should preserve native signature objects where feasible rather than flattening them into an invented common signature primitive.
+
+Verification policy could specify:
+- **All required:** every designated signature must verify.
+- **Threshold:** a defined number of signatures from distinct keys or ecosystems must verify.
+- **Any accepted:** at least one allowed signature verifies (explicitly weaker; never silently substitute for stricter policy).
+
+The container must bind signatures to the same exact artifact/message and prevent ambiguous or downgradeable policy interpretation.
 
 ## Planned components
 
-- **Library:** typed APIs for key generation, signing, verification, and envelopes.
-- **CLI:** commands such as `keygen`, `sign`, `verify`, and `inspect`.
-- **Envelope format:** versioned, unambiguous, canonical serialization.
-- **Policy layer:** single signature, required hybrid signatures, algorithm allowlists, and key rotation metadata.
-- **Integrations:** pequalnpHash digests, release manifests, and future ZirohNeth workflows.
+- **Rust core:** typed abstractions and provider adapters for signature formats.
+- **CLI:** inspect, bundle, verify, and eventually sign/key-management commands.
+- **Bundle format:** versioned, deterministic metadata and explicit policy.
+- **Adapters:** ecosystem-specific signature encoding/verification, retaining native format semantics.
+- **Integrations:** pequalnpHash digests, software release manifests, and future ZirohNeth workflows.
 
 ## Security principles
 
-- Prefer standardized algorithms and established cryptographic libraries.
-- Never invent signature schemes, parameter sets, or cryptographic constructions for production.
-- Keep signing and verification inputs byte-exact; define canonicalization separately for structured data.
-- Make downgrade behavior explicit; hybrid verification must not silently accept only one signature when policy requires both.
-- Do not log private keys, secret material, or sensitive signing inputs.
-- Include negative tests, malformed-input tests, known-answer vectors, and dependency review.
-- Document threat model, limitations, and algorithm migration guidance.
+- Reuse established algorithms and maintained cryptographic implementations.
+- Never invent cryptographic primitives or misrepresent experimental PQ integrations as standardized.
+- Bind every signature to the precise artifact and bundle context defined by its format.
+- Avoid silent downgrade or policy changes; verification must be fail-closed.
+- Keep secret material out of logs and error messages.
+- Test malformed input, tampering, wrong keys, policy violations, and cross-format interoperability.
+- Document trust, key lifecycle, revocation, and limitations; a valid signature alone does not prove identity or benign content.
 
-See [SECURITY.md](SECURITY.md) for responsible disclosure guidance and [docs/design.md](docs/design.md) for the proposed envelope and architecture.
+See [docs/design.md](docs/design.md), [docs/roadmap.md](docs/roadmap.md), [SECURITY.md](SECURITY.md), and [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Roadmap
 
-See [docs/roadmap.md](docs/roadmap.md). Work is planned in small, reviewable stages, beginning with design, format specification, and dependency evaluation before implementing cryptographic operations.
+This repository is design-first. The roadmap tracks research, bundle specification, ecosystem adapters, implementation, interoperability, and security review. Items remain planned until implemented and verified.
 
 ## Contributing
 
-Contributions to documentation, threat modeling, interoperability research, test vectors, and implementation review are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a PR.
+Documentation, ecosystem research, format proposals, interoperability test vectors, threat modeling, and implementation review are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-A license has not been selected yet. Until one is added, reuse and redistribution permissions are not granted by this repository.
+No license has been selected yet. Until a license is added, reuse and redistribution permissions are not granted.
