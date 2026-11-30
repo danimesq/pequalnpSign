@@ -1,49 +1,52 @@
 # Roadmap
 
-This roadmap is aspirational. Items are not implemented unless explicitly marked complete in repository history.
+Aspirational roadmap; no feature is considered complete unless implementation and tests exist in the repository.
 
-## P0 — Scope and safety
-- [ ] Confirm project scope: digital signatures only.
-- [ ] Write threat model and security principles.
-- [ ] Define byte-exact signing semantics and structured-data canonicalization policy.
-- [ ] Select license.
-- [ ] Evaluate maintained Rust crypto crates and provider boundaries.
+## P0 — Scope and ecosystem research
+- [ ] Confirm three planned variants/editions and define their boundaries and names.
+- [ ] Research PQ-PGP-compatible signature workflows and current ecosystem status.
+- [ ] Research post-quantum Ethereum signature proposals, integrations, and limitations.
+- [ ] Survey standardized PQ signature schemes and vetted Rust providers.
+- [ ] Define threat model, trust assumptions, and project license.
 
-## P1 — Format and API design
-- [ ] Specify versioned signature envelope.
-- [ ] Specify algorithm identifiers and key-ID derivation.
-- [ ] Define hybrid policy semantics (default: all-required).
-- [ ] Define strict parser behavior, limits, and unknown-field handling.
-- [ ] Publish illustrative test vectors (not production keys).
+## P1 — Multi-signature bundle design
+- [ ] Specify versioned bundle/container format.
+- [ ] Define artifact/message binding and canonical metadata.
+- [ ] Define native signature record representation and ecosystem identifiers.
+- [ ] Define policies: all-required, threshold, and explicitly weaker any-accepted.
+- [ ] Specify downgrade resistance, strict parsing, limits, and unknown critical fields.
+- [ ] Publish format examples and test vectors.
 
-## P2 — Minimal Rust implementation
-- [ ] Establish crate layout and CI (format, lint, tests).
-- [ ] Implement key generation for one approved standardized algorithm.
-- [ ] Implement sign / verify and file-safe CLI.
-- [ ] Add malformed input, tampering, wrong-key, and boundary tests.
-- [ ] Keep secret material out of logs and error messages.
+## P2 — Rust foundation
+- [ ] Establish workspace, CI, format/lint/test workflow.
+- [ ] Implement bundle parser/serializer with strict validation.
+- [ ] Implement inspect and verify interfaces with provider/adaptor boundaries.
+- [ ] Add tampering, malformed-input, wrong-key, policy, and edge-case tests.
 
-## P3 — Algorithm agility
-- [ ] Add a second post-quantum algorithm via a vetted provider.
-- [ ] Add classical interoperability algorithm where justified.
-- [ ] Implement explicit hybrid all-required verification.
-- [ ] Add compatibility and cross-provider vectors.
+## P3 — Ecosystem adapters
+- [ ] First adapter selected based on feasibility, maturity, and test vectors.
+- [ ] Research/adapter path for PGP-compatible signatures including PQ variants.
+- [ ] Research/adapter path for Ethereum signatures including PQ approaches.
+- [ ] Adapter for a standardized PQ signature implementation where suitable.
+- [ ] Classical interoperability adapter if justified.
+- [ ] Preserve native format objects and provide clear verification reports.
 
-## P4 — Distribution and integrations
-- [ ] Release manifest signing and verification.
-- [ ] pequalnpHash digest integration through defined interfaces.
-- [ ] WASM bindings after core API stabilizes.
-- [ ] External signer / hardware key interfaces.
-- [ ] Key rotation and revocation guidance.
+## P4 — Variants and tooling
+- [ ] Define and build the three project editions/variants (names and scope TBD).
+- [ ] CLI commands for bundle creation/inspection/verification.
+- [ ] Signer/key-management interfaces without exposing secrets by default.
+- [ ] pequalnpHash digest and signed-manifest integration.
+- [ ] Explore WASM and SDK bindings once core format stabilizes.
 
 ## P5 — Release readiness
+- [ ] Cross-implementation interoperability tests.
 - [ ] Independent security review.
 - [ ] Reproducible builds and provenance.
-- [ ] Document supported platforms, limitations, and migration policy.
-- [ ] Publish versioned release and API docs.
+- [ ] Document supported ecosystems, security limitations, migration, and key lifecycle.
+- [ ] Publish release artifacts and versioned specifications.
 
-## Non-goals for initial releases
-- Custom cryptographic algorithms.
-- Encryption or key exchange.
-- A certificate authority or identity provider.
-- Silent fallback or downgrade behavior.
+## Initial non-goals
+- Inventing new signature primitives.
+- General-purpose encryption or key exchange.
+- Claiming experimental PQ ecosystem integrations are standardized or production-ready.
+- Silent fallback, downgrade, or policy weakening.
