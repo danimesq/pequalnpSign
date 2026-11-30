@@ -1,72 +1,82 @@
 # Design notes
 
-This document records an early proposal, not an implemented specification.
+Early design proposal only; this is not an implemented format or specification.
 
 ## Scope and vision
 
-pequalnpSign focuses on digital signatures and aims to combine signature records from multiple ecosystems, including PGP-compatible workflows (with PQ-oriented research), Ethereum signing (including PQ research/integration), standardized PQ signature schemes, and classical signatures where useful.
+pequalnpSign focuses on **composing multiple independent digital signatures into one composite signature representation**, following the multi-checksum philosophy of pequalnpHash. The goal is resilience and crypto-agility if one signature algorithm becomes compromised or unsuitable, assuming other independent components remain secure and policy is enforced.
 
-Three variants/editions are envisioned; their names and boundaries are not yet defined. This is intentionally left open rather than guessed.
+Three project variants/editions are envisioned; names and boundaries remain undecided.
 
-## Multi-ecosystem signature bundle
+## Composite signature representation
 
-Conceptual model:
+Conceptually, one artifact/message receives independent native signatures from multiple schemes:
 
 ```
-Artifact / message (exact bytes or defined canonical representation)
+Exact artifact bytes / defined canonical input
         |
-        +--> native signature from ecosystem A
-        +--> native signature from ecosystem B
-        +--> native signature from ecosystem C
+        +--> signature component A (e.g. PGP ecosystem)
+        +--> signature component B (e.g. Ethereum/PQ research)
+        +--> signature component C (e.g. standardized PQ scheme)
         |
         v
-Versioned pequalnpSign bundle
-  - artifact binding (digest and/or exact payload, defined by spec)
-  - signature records preserving native formats
-  - ecosystem and algorithm identifiers
-  - key identifiers / public-key references
-  - verification policy
-  - metadata and format version
+One pequalnpSign composite representation
+  - format/version and unambiguous framing
+  - component scheme/ecosystem identifiers
+  - component lengths and signature payloads
+  - key IDs / public-key references
+  - shared artifact/context binding
+  - explicit verification policy
 ```
 
-The bundle should preserve native signature objects and semantics wherever possible. It should not pretend that signatures from different systems are interchangeable or convert them into one custom cryptographic primitive.
+The output may be one file or byte representation, but must not be raw, unframed concatenation. Lengths, identifiers, versioning, and policy are required to avoid ambiguity and unsafe parser behavior. Preserve native signature semantics; pequalnpSign composes them rather than inventing a new primitive.
 
-## Policy model (proposal)
+## Security policy
 
-- **All-required:** all selected signature records must verify.
-- **Threshold:** a defined number of distinct keys and/or ecosystems must verify.
-- **Any-accepted:** at least one allowed signature validates. This is a weaker policy and must be explicitly requested.
+**Default proposal: all-required.** Each signature component designated as required must verify for the composite to be accepted. A verifier must not silently accept a valid subset or downgrade policy.
 
-Policy metadata must be authenticated or otherwise bound to the bundle/artifact to prevent an attacker from weakening requirements. Verifiers must fail closed for unsupported critical policies, malformed records, or ambiguous inputs.
+Optional policies (e.g. threshold or any-accepted) should only be supported if explicitly defined and selected. Any-accepted is not equivalent to all-required and offers a different, generally weaker assurance model.
 
-## Ecosystem research targets
+This composition can mitigate a break of one algorithm only when:
+- the other required signature algorithm remains secure;
+- signing keys are independently protected and not jointly compromised;
+- all signatures authenticate the same exact message/artifact and context;
+- the verifier enforces the composition policy;
+- the schemes do not share a relevant vulnerability or common implementation failure.
 
-### PGP and PQ-PGP
-Investigate native PGP-compatible signing, format compatibility, key/signature encoding, and post-quantum variants or extensions. Do not claim interoperability before tests against real implementations.
+It does not protect against compromise of all keys, a malicious authorized signer, common software defects, or failures in the bundle/parser/policy itself.
 
-### Ethereum and Ethereum-PQ
-Research existing proposals and practical paths for post-quantum signatures in Ethereum-related ecosystems, including wallet/account implications, transaction and message formats, and compatibility limitations. Treat this as exploratory until specific mechanisms and standards are identified.
+## Signature ecosystem research targets
 
-### Standardized PQ signatures
-Evaluate standardized schemes (e.g., ML-DSA and SLH-DSA) and maintained Rust libraries. Select providers only after reviewing maturity, licensing, platform support, and security evidence.
+### PGP / PQ-PGP
+Research native PGP-compatible signature workflows and PQ-oriented extensions/variants. Validate actual implementations and interoperability; do not claim compatibility based on names.
+
+### Ethereum / Ethereum-PQ
+Investigate post-quantum signature research and integration paths relevant to Ethereum, including wallet/account and transaction/message semantics. Treat as exploratory until mechanisms and interoperability are confirmed.
+
+### Standardized post-quantum signatures
+Evaluate standardized algorithms (e.g. ML-DSA and SLH-DSA) and vetted Rust providers, including maintenance, licenses, platform support, and security review evidence.
+
+### Classical signatures
+Consider classical schemes for compatibility/transition scenarios, with explicit policy and migration documentation.
 
 ## Three variants
 
-Three editions/variants are part of the project's direction. Names, feature boundaries, distribution, and relationship to each other remain TODOs and must be decided collaboratively. Do not assume they map to algorithm families or ecosystems.
+Three editions/variants are part of the direction. Their names, boundaries, and relationships are TODO; do not assume they map to particular ecosystems or algorithms.
 
 ## pequalnpHash integration
 
-A signed artifact manifest could list artifact names/paths, sizes, and digest identifiers produced by pequalnpHash. pequalnpSign would sign the manifest and/or bind native signatures to it. Digest selection and serialization must be unambiguous; standardized signing schemes' internal constructions must not be modified by inserting custom hashes.
+The signing composition may authenticate manifests that include pequalnpHash digest identifiers for files and releases. The manifest must be canonical or byte-exact under a documented rule. Do not modify standardized signature algorithms by inserting custom hash constructions into their internals.
 
-## Threat model and limits
+## Threat model and limitations
 
-Signatures can provide integrity and evidence of key possession, but they do not automatically prove real-world identity, software safety, device integrity, freshness, or revocation. Trust and key lifecycle are separate mechanisms. Define replay/freshness needs for use cases such as transactions or release signing.
+Signatures can detect unauthorized modification and provide evidence of key possession. They do not inherently prove real-world identity, software safety, device integrity, freshness, or revocation. Define replay/freshness needs for transactions and release artifacts separately.
 
 ## Implementation gates
 
-1. Research actual PQ-PGP and Ethereum-PQ mechanisms; document evidence and caveats.
-2. Define bundle format, signature binding, and policy.
-3. Select maintained cryptographic providers and adapters.
+1. Research actual PQ-PGP and Ethereum-PQ mechanisms and document their status.
+2. Specify the composite format, framing, artifact binding, and all-required policy.
+3. Select maintained providers and adapter interfaces.
 4. Implement strict parsing, fail-closed verification, and test vectors.
-5. Test interoperability against external implementations.
-6. Obtain security review before production claims.
+5. Test cross-implementation interoperability.
+6. Obtain independent security review before production claims.
