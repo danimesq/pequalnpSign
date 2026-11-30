@@ -8,6 +8,12 @@ The project envisions three variants (details TBD) and combining signature ecosy
 
 > **Status: early design / repository bootstrap.** No signing implementation, composite signature format, PQ-PGP integration, or Ethereum-PQ integration exists yet. Do not use this repository to protect real artifacts.
 
+## Backup-embedded cryptography
+
+pequalnpSign is the signature/authenticity half of **backup-embedded cryptography**, a shared philosophy with [pequalnpHash](https://github.com/danimesq/pequalnpHash). The artifact carries multiple independent cryptographic components so future verification does not depend exclusively on one algorithm or mathematical assumption. This is resilience through diversity, not a guarantee: it only helps while at least one relevant independent component remains secure and the verifier enforces the declared policy.
+
+See [the shared design rationale](docs/BACKUP_EMBEDDED_CRYPTOGRAPHY.md) for the motivation, including AI-assisted cryptanalysis, quantum computing, and the carefully qualified hypothetical consequences of P = NP.
+
 ## Vision
 
 - Digital signatures only, with a focused project scope.
